@@ -4,8 +4,8 @@ description: >-
   Implements and extends the job-explorer Python CLI from GitHub issue #1:
   crawl job sources from config.json HTTP request lists, match DOCX resumes
   with a local sentence-transformers model, write a ranked new/previous HTML
-  and JSON report into a local folder, and read previous positions from the
-  last seven JSON reports. Use when working on this repo, config.json, pytest,
+  and JSON report into a local folder, and read previous positions from every
+  JSON report in reports_dir. Use when working on this repo, config.json, pytest,
   the CLI pipeline, or issue #1.
 ---
 
@@ -13,10 +13,11 @@ description: >-
 
 Issue: https://github.com/HrrrXppp/job-explorer/issues/1
 
-This repo is a Python CLI. Previous positions, scores, and resume fingerprints
-come from the last seven JSON reports in `reports_dir` (default `reports/` next
-to `config.json`; newest fingerprints and cached rows win; position ids are
-the union). Each run writes HTML and JSON files named with the UTC stamp
+This repo is a Python CLI. A position is previous when its id appears in any
+JSON report in `reports_dir` (default `reports/` next to `config.json`).
+Resume fingerprints and cached scores come from the newest seven of those
+files (newest fingerprints and cached rows win). Each run writes HTML and JSON
+files named with the UTC stamp
 `job-explorer-YYYY-MM-DDTHHMMSSZ.{html,json}`. A seed file named
 `job-explorer-state.json` in that folder is also read.
 
@@ -44,7 +45,8 @@ the union). Each run writes HTML and JSON files named with the UTC stamp
 
 ```
 load config + env
-  -> read last seven JSON reports in reports_dir and merge (empty if none)
+  -> read every JSON report in reports_dir (empty if none); ids from all files,
+     fingerprints and cached scores from the newest seven
   -> hash each resume file (SHA-256); compare to newest JSON fingerprints
   -> for each source: search HTTP -> parse items
   -> drop titles that contain none of `title_contains_any` (case-insensitive;
@@ -58,7 +60,7 @@ load config + env
 
 Do **not** issue a detail request for a position when **both** are true:
 
-1. **Old item:** its id is in the merged last-seven-JSON position list.
+1. **Old item:** its id has a cached row in the newest seven JSON reports.
 2. **Resumes unchanged:** current SHA-256 of every resume file (keyed by
    resume id) equals `resume_fingerprints` from the newest JSON that has
    them (same ids, same hashes).
@@ -125,7 +127,8 @@ Source-specific API keys may appear only as `${VAR}` placeholders inside
 - Cover skip rule: unchanged resumes + old id → zero detail HTTP; changed
   resume hash → detail HTTP for old ids; new id → detail HTTP.
 - Cover report files: UTC date-time names; seed `job-explorer-state.json`;
-  last seven JSON files merge newest-first; corrupt JSON is ignored.
+  newest seven JSON files supply fingerprints and cached rows; every JSON file
+  contributes position ids; corrupt JSON is ignored.
 
 ## Out of scope unless asked
 

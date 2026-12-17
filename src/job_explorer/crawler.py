@@ -6,7 +6,7 @@ import json
 import logging
 import re
 from collections.abc import Awaitable, Callable
-from typing import Any
+from typing import Any, Union
 from urllib.parse import urljoin
 
 import httpx
@@ -389,6 +389,8 @@ def extract_description(
     if target is None:
         return ""
     if attr == "text":
+        if _is_jsonld_script(target):
+            return html_to_text(_jsonld_description(target.get_text()))
         return html_to_text(target.get_text("\n", strip=True))
     value = target.get(attr) or ""
     if isinstance(value, list):
@@ -396,6 +398,33 @@ def extract_description(
     if base_url and value:
         return urljoin(base_url, str(value))
     return str(value)
+
+
+def _is_jsonld_script(node: Any) -> bool:
+    return node.name == "script" and "json" in (node.get("type") or "").lower()
+def _jsonld_description(raw: str) -> str:
+    """Return the `description` of a JSON-LD block (e.g. a schema.org JobPosting).
+    The raw script text is JSON, so HTML inside the description only appears
+    after JSON decoding; callers must not treat the whole block as the text.
+    """
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        logger.warning("could not parse JSON-LD description block")
+        return ""
+    found = _find_description(data)
+    return stringify(found) if found is not None else ""
+def _find_description(data: Any) -> Any:
+    if isinstance(data, dict):
+        if "description" in data:
+            return data["description"]
+        return _find_description(data.get("@graph"))
+    if isinstance(data, list):
+        for item in data:
+            found = _find_description(item)
+            if found is not None:
+                return found
+    return None
 
 
 def _extract_json_items(

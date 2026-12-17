@@ -434,3 +434,17 @@ def test_description_strips_html_in_json() -> None:
 def test_description_field_from_detail_html() -> None:
     html = "<html><div class='desc'>Hello <b>world</b></div></html>"
     assert "Hello" in extract_description(html, "div.desc", kind="html")
+
+
+def test_jsonld_script_description_is_decoded() -> None:
+    html = """
+    <html><head>
+    <script type="application/ld+json">
+    {"@type":"JobPosting","description":"<p>WHO WE ARE LOOKING FOR</p><p>Build APIs in Python.</p>"}
+    </script>
+    </head></html>
+    """
+    text = extract_description(html, 'script[type="application/ld+json"]', kind="html")
+    assert "WHO WE ARE LOOKING FOR" in text
+    assert "Build APIs in Python." in text
+    assert "<p>" not in text

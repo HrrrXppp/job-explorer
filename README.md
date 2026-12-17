@@ -2,7 +2,7 @@
 
 Python CLI that crawls job sources from HTTP requests in `config.json`, scores each opening against local DOCX resumes with [sentence-transformers](https://www.sbert.net/), and writes a ranked report (new vs previously seen) as HTML and JSON files.
 
-There is no database. The previous run’s position ids, scores, and resume fingerprints are read from the last seven JSON reports in `reports/` (or `reports_dir` in config).
+There is no database. A job is previous when its id appears in any JSON report in `reports/` (or `reports_dir` in config). Resume fingerprints and cached scores come from the newest seven of those files.
 
 See [issue #1](https://github.com/HrrrXppp/job-explorer/issues/1) and the [implementation plan](.cursor/skills/job-explorer/implementation-plan.md).
 
@@ -34,10 +34,10 @@ To seed previous positions (for example the last Gmail `job-explorer-state.json`
 ## How a run works
 
 1. Load `config.json` (search sources and resume paths) and any `${VARS}` from the environment.
-2. Read the last seven JSON reports in `reports_dir` (newest first) and merge them. A job URL that shows up in more than one source is kept once. One failed search or detail request is logged and skipped; the rest of the run continues.
+2. Read every JSON report in `reports_dir`. A position id in any of them is previous; fingerprints and cached scores come from the newest seven. A job URL that shows up in more than one source is kept once. One failed search or detail request is logged and skipped; the rest of the run continues.
 3. Hash each resume file (SHA-256) and compare to fingerprints in that state.
 4. Execute each source’s **search** request and extract job items with per-source rules. If `title_contains_any` is a non-empty list, keep a position only when its title contains one of those strings, in any letter case.
-5. Issue **detail** requests only when needed: new jobs, or resumes that changed. Old jobs with unchanged resumes reuse cached scores (no detail HTTP).
+5. Issue **detail** requests when the job has never been cached in the newest seven reports, or the resumes changed. Other previous jobs reuse cached scores (no detail HTTP).
 6. Score fetched descriptions against resumes (cosine similarity as a percent).
 7. Write one HTML report and one JSON state file: **New positions** then **Previous positions**, each sorted by match percent descending. Matches at **20% or below** are omitted from the HTML (and visible counts) but stay in the JSON so they remain processed.
 

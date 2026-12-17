@@ -14,8 +14,9 @@ Each run writes HTML and JSON under `config.json` `reports_dir` (default
 `job-explorer-YYYY-MM-DDTHHMMSSZ.html`
 `job-explorer-YYYY-MM-DDTHHMMSSZ.json`
 
-Previous positions, scores, and resume fingerprints are read from the **last
-seven JSON files** in that folder (newest first). A seed file named
+Resume fingerprints and cached scores are read from the **newest seven JSON
+files** in that folder. Whether a position is **previous** or **new** uses
+the position ids from **every** `*.json` file in the folder. A seed file named
 `job-explorer-state.json` (the old Gmail attachment name) is included. The CLI
 does not send Gmail.
 
@@ -23,12 +24,14 @@ does not send Gmail.
 
 1. List `*.json` in `reports_dir`. Sort newest first (UTC stamp in the filename
    when present, otherwise file mtime).
-2. Take at most seven files. If zero files: previous set is empty (all
-   positions are **new**).
+2. If zero files: previous set is empty (all positions are **new**).
 3. Decode each as JSON (**version 2**). Skip a file that is corrupt (log a
    warning; treat that file as empty).
-4. Merge newest-first: fingerprints from the newest JSON that has them;
-   cached `positions` newest-wins per id; `position_ids` is the union.
+4. From the newest seven files, merge newest-first: fingerprints from the
+   newest JSON that has them; cached `positions` newest-wins per id.
+5. `position_ids` is the union of ids from every JSON file, including files
+   older than those seven. An id only in an older file is **previous**, but
+   it has no cached row, so detail is fetched and it is scored again.
 
 Decoded JSON (**version 2**):
 
@@ -69,8 +72,8 @@ Always write both files for this run, even when there are zero positions
 
 ### HTML sections (required)
 
-1. **New positions** — ids not in the merged last-seven-JSON state.
-2. **Previous positions** — ids present in that merged state.
+1. **New positions** — ids not in any JSON report in `reports_dir`.
+2. **Previous positions** — ids present in any of those JSON reports.
 
 Each section sorted by best match percent descending. Positions whose **best**
 match is **20.0% or lower** are omitted from the HTML but **remain in the JSON
@@ -92,6 +95,7 @@ heading and "None".
 - `resumes_unchanged(current, previous)` true only on exact id→hash match.
 - HTML contains both section headings and order by percent.
 - HTML omits best match ≤ 20%; the JSON file still lists those ids.
-- Dated filenames; seed `job-explorer-state.json`; last seven JSON files merge
-  newest-first; malformed JSON → empty previous, no crash.
+- Dated filenames; seed `job-explorer-state.json`; newest seven JSON files
+  supply fingerprints and cached rows; every JSON file contributes position
+  ids; malformed JSON → empty previous, no crash.
 - First-run (no JSON files) → all new; no skip.

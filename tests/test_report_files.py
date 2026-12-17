@@ -40,7 +40,7 @@ def test_load_previous_state_reads_gmail_attachment_name(tmp_path: Path) -> None
     assert "example:1" in state.position_ids
 
 
-def test_load_previous_state_merges_newest_seven_json_files(tmp_path: Path) -> None:
+def test_load_previous_state_keeps_ids_from_every_json_file(tmp_path: Path) -> None:
     for day in range(1, 9):
         write_report(
             tmp_path,
@@ -53,8 +53,8 @@ def test_load_previous_state_merges_newest_seven_json_files(tmp_path: Path) -> N
         )
     state = load_previous_state(tmp_path)
     assert state.resume_fingerprints["primary"] == "sha256:day8"
-    assert state.position_ids == {f"example:{day}" for day in range(2, 9)}
-    assert "example:1" not in state.position_ids
+    assert state.position_ids == {f"example:{day}" for day in range(1, 9)}
+    assert {row.id for row in state.positions} == {f"example:{day}" for day in range(2, 9)}
     names = [path.name for path in list_state_jsons(tmp_path)]
     assert names[0] == "job-explorer-2026-01-08T000000Z.json"
 
