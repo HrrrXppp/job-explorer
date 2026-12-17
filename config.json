@@ -1,9 +1,10 @@
 {
   "user_agent": "It's Evgenii Khrunov. I'm opened for new position. You can email me hrrrxppp@gmail.com. My Linkedin account is www.linkedin.com/in/evgeniy-khrunov",
+  "title_contains_any": ["Engineer", "Developer"],
   "resumes": [
     {
       "id": "primary",
-      "path": "/home/ekhrunov/Downloads/Khrunov_Evgenii_Resume (7).docx"
+      "path": "/home/ekhrunov/Downloads/Khrunov_Evgenii_Resume (9).docx"
     }
   ],
   "matching": {
@@ -2900,6 +2901,50 @@
       }
     },
     {
+      "id": "seatgeek",
+      "search_request": {
+        "method": "GET",
+        "url": "https://boards-api.greenhouse.io/v1/boards/seatgeek/jobs",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "content": "true"
+        }
+      },
+      "items": {
+        "kind": "json",
+        "list": "$.jobs",
+        "fields": {
+          "id": "id",
+          "title": "title",
+          "url": "absolute_url",
+          "description": "content",
+          "location": "location.name"
+        },
+        "keep_if": [
+          {
+            "fields": [
+              "title",
+              "description"
+            ],
+            "contains_any": [
+              "python"
+            ]
+          },
+          {
+            "fields": [
+              "location"
+            ],
+            "contains_any": [
+              "New York",
+              "Remote - United States"
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "city_national",
       "search_request": {
         "method": "GET",
@@ -2924,13 +2969,8 @@
         },
         "url_template": "https://careers.cnb.com/jobs/{id}",
         "keep_if": {
-          "fields": [
-            "location"
-          ],
-          "contains_any": [
-            "Newark, Delaware",
-            "Wilmington, Delaware"
-          ]
+          "fields": ["location"],
+          "contains_any": ["Newark, Delaware", "Wilmington, Delaware"]
         }
       }
     },
@@ -2955,21 +2995,12 @@
         },
         "keep_if": [
           {
-            "fields": [
-              "title",
-              "description"
-            ],
-            "contains_any": [
-              "python"
-            ]
+            "fields": ["title", "description"],
+            "contains_any": ["python"]
           },
           {
-            "fields": [
-              "location"
-            ],
-            "contains_any": [
-              "Remote - US"
-            ]
+            "fields": ["location"],
+            "contains_any": ["Remote - US"]
           }
         ]
       }
@@ -2998,21 +3029,12 @@
         },
         "keep_if": [
           {
-            "fields": [
-              "title",
-              "description"
-            ],
-            "contains_any": [
-              "python"
-            ]
+            "fields": ["title", "description"],
+            "contains_any": ["python"]
           },
           {
-            "fields": [
-              "location"
-            ],
-            "contains_any": [
-              "Remote - USA"
-            ]
+            "fields": ["location"],
+            "contains_any": ["Remote - USA"]
           }
         ]
       }
@@ -3041,21 +3063,12 @@
         },
         "keep_if": [
           {
-            "fields": [
-              "title",
-              "description"
-            ],
-            "contains_any": [
-              "python"
-            ]
+            "fields": ["title", "description"],
+            "contains_any": ["python"]
           },
           {
-            "fields": [
-              "location"
-            ],
-            "contains_any": [
-              "Remote - United States"
-            ]
+            "fields": ["location"],
+            "contains_any": ["Remote - United States"]
           }
         ]
       }
@@ -3087,21 +3100,12 @@
         },
         "keep_if": [
           {
-            "fields": [
-              "title",
-              "snippet"
-            ],
-            "contains_any": [
-              "python"
-            ]
+            "fields": ["title", "snippet"],
+            "contains_any": ["python"]
           },
           {
-            "fields": [
-              "location"
-            ],
-            "contains_any": [
-              "Delaware"
-            ]
+            "fields": ["location"],
+            "contains_any": ["Delaware"]
           }
         ]
       },
@@ -3115,6 +3119,390 @@
         "description": "#primaryContent"
       },
       "max_detail_requests": 50
+    },
+    {
+      "id": "geico",
+      "search_request": {
+        "method": "POST",
+        "url": "https://geico.wd1.myworkdayjobs.com/wday/cxs/geico/External/jobs",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": {
+          "appliedFacets": {
+            "locations": [
+              "17ab53e0641d01d2ab3c8bfb1e01228a",
+              "7f9f219be127018fd6e2c60ef30152d7",
+              "7f9f219be127016c572d5b0ff30161d7",
+              "ead034f9a0d90133262b43f1f2010268"
+            ]
+          },
+          "limit": 20,
+          "offset": 0,
+          "searchText": "Python"
+        }
+      },
+      "items": {
+        "kind": "json",
+        "list": "$.jobPostings",
+        "fields": {
+          "id": "bulletFields[0]",
+          "title": "title",
+          "externalPath": "externalPath"
+        },
+        "url_template": "https://geico.wd1.myworkdayjobs.com/en-US/External{externalPath}"
+      },
+      "detail_request": {
+        "method": "GET",
+        "url": "https://geico.wd1.myworkdayjobs.com/wday/cxs/geico/External{externalPath}",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "description": "$.jobPostingInfo.jobDescription"
+      }
+    },
+    {
+      "id": "geico_remote",
+      "search_request": {
+        "method": "POST",
+        "url": "https://geico.wd1.myworkdayjobs.com/wday/cxs/geico/External/jobs",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": {
+          "appliedFacets": {
+            "remoteType": [
+              "cd9ffbaee24b1001e8b91494f59f0001"
+            ]
+          },
+          "limit": 20,
+          "offset": 0,
+          "searchText": "Python"
+        }
+      },
+      "items": {
+        "kind": "json",
+        "list": "$.jobPostings",
+        "fields": {
+          "id": "bulletFields[0]",
+          "title": "title",
+          "externalPath": "externalPath",
+          "location": "locationsText"
+        },
+        "url_template": "https://geico.wd1.myworkdayjobs.com/en-US/External{externalPath}",
+        "keep_if": {
+          "fields": ["location"],
+          "contains_any": ["Remote (United States)"]
+        }
+      },
+      "detail_request": {
+        "method": "GET",
+        "url": "https://geico.wd1.myworkdayjobs.com/wday/cxs/geico/External{externalPath}",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "description": "$.jobPostingInfo.jobDescription"
+      }
+    },
+    {
+      "id": "nike",
+      "search_request": {
+        "method": "GET",
+        "url": "https://careers.nike.com/jobs",
+        "headers": {
+          "Accept": "text/html"
+        },
+        "query": {
+          "keyword": "python",
+          "location_name": "Philadelphia, PA, USA",
+          "location_type": "2",
+          "radius": "25",
+          "page_size": "20"
+        }
+      },
+      "items": {
+        "kind": "html",
+        "list": "li.results-list__item",
+        "fields": {
+          "id": "span.reference",
+          "title": "a.results-list__item-title--link",
+          "url": "a.results-list__item-title--link@href",
+          "location": ".results-list__item-street"
+        },
+        "keep_if": {
+          "fields": ["location"],
+          "contains_any": ["Philadelphia"]
+        }
+      },
+      "detail_request": {
+        "method": "GET",
+        "url": "{url}",
+        "headers": {
+          "Accept": "text/html"
+        },
+        "description": "script[type=\"application/ld+json\"]"
+      },
+      "max_detail_requests": 20
+    },
+    {
+      "id": "venerable",
+      "search_request": {
+        "method": "POST",
+        "url": "https://venerable.wd5.myworkdayjobs.com/wday/cxs/venerable/venerablecareers/jobs",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": {
+          "appliedFacets": {
+            "locations": [
+              "9cb140f93e9d01c5fec3623d7dc15143"
+            ]
+          },
+          "limit": 20,
+          "offset": 0,
+          "searchText": "Python"
+        }
+      },
+      "items": {
+        "kind": "json",
+        "list": "$.jobPostings",
+        "fields": {
+          "id": "bulletFields[0]",
+          "title": "title",
+          "externalPath": "externalPath"
+        },
+        "url_template": "https://venerable.wd5.myworkdayjobs.com/en-US/venerablecareers{externalPath}"
+      },
+      "detail_request": {
+        "method": "GET",
+        "url": "https://venerable.wd5.myworkdayjobs.com/wday/cxs/venerable/venerablecareers{externalPath}",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "description": "$.jobPostingInfo.jobDescription"
+      }
+    },
+    {
+      "id": "christianacare",
+      "search_request": {
+        "method": "POST",
+        "url": "https://christianacare.wd5.myworkdayjobs.com/wday/cxs/christianacare/CCHS/jobs",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": {
+          "appliedFacets": {
+            "locations": [
+              "96f72637b3dd10019abe5bdcfe2f0000",
+              "4e48521d8f4201229016bdf12e22348d",
+              "59665de1300b01bde7763bccba3c6407",
+              "38f7723d6ba1103a16e52c6d69d82858",
+              "616d269ea5d210010108c6ad650b0000",
+              "59665de1300b014eeb8520ccba3c5007",
+              "59665de1300b013c5f0943ccba3c6907",
+              "c9a71ace353e0106a98f58b3821f8016",
+              "59665de1300b010eb2df5dccba3c7d07",
+              "2d4fe23049ff016244047593c000fe77",
+              "59665de1300b0158066164ccba3c8207",
+              "e9eb4410675b10016000d1ec3a3e0000",
+              "59665de1300b011e53a377ccba3c9107",
+              "d98478bd3705100154f95cdf0a300000",
+              "c7bdd193d25e100155067388ec0a0000",
+              "59665de1300b01a4378471ccba3c8c07",
+              "d98478bd3705100154ef8d57ba790000",
+              "38f7723d6ba1103a16e5ea35e42c292a",
+              "59665de1300b01c210f67dccba3c9607",
+              "62b4ed76a81510e874af11024323b3cc",
+              "59665de1300b015ee7ee8accba3ca007",
+              "616d269ea5d210010193e18b8b050000"
+            ]
+          },
+          "limit": 20,
+          "offset": 0,
+          "searchText": "Python"
+        }
+      },
+      "items": {
+        "kind": "json",
+        "list": "$.jobPostings",
+        "fields": {
+          "id": "bulletFields[0]",
+          "title": "title",
+          "externalPath": "externalPath"
+        },
+        "url_template": "https://christianacare.wd5.myworkdayjobs.com/en-US/CCHS{externalPath}"
+      },
+      "detail_request": {
+        "method": "GET",
+        "url": "https://christianacare.wd5.myworkdayjobs.com/wday/cxs/christianacare/CCHS{externalPath}",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "description": "$.jobPostingInfo.jobDescription"
+      }
+    },
+    {
+      "id": "christianacare_remote",
+      "search_request": {
+        "method": "POST",
+        "url": "https://christianacare.wd5.myworkdayjobs.com/wday/cxs/christianacare/CCHS/jobs",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": {
+          "appliedFacets": {
+            "remoteType": [
+              "d6572aae80a01000b4a82f0090770001"
+            ]
+          },
+          "limit": 20,
+          "offset": 0,
+          "searchText": "Python"
+        }
+      },
+      "items": {
+        "kind": "json",
+        "list": "$.jobPostings",
+        "fields": {
+          "id": "bulletFields[0]",
+          "title": "title",
+          "externalPath": "externalPath"
+        },
+        "url_template": "https://christianacare.wd5.myworkdayjobs.com/en-US/CCHS{externalPath}"
+      },
+      "detail_request": {
+        "method": "GET",
+        "url": "https://christianacare.wd5.myworkdayjobs.com/wday/cxs/christianacare/CCHS{externalPath}",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "description": "$.jobPostingInfo.jobDescription"
+      }
+    },
+    {
+      "id": "nemours",
+      "search_request": {
+        "method": "GET",
+        "url": "https://epyz.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "onlyData": "true",
+          "expand": "requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields",
+          "finder": "findReqs;siteNumber=CX_1,facetsList=LOCATIONS;WORK_LOCATIONS;WORKPLACE_TYPES;TITLES;CATEGORIES;ORGANIZATIONS;POSTING_DATES;FLEX_FIELDS,limit=25,keyword=Python,latitude=39.7876,longitude=-75.6966,radius=50,radiusUnit=MI,sortBy=RELEVANCY"
+        }
+      },
+      "items": {
+        "kind": "json",
+        "list": "$.items[0].requisitionList",
+        "fields": {
+          "id": "Id",
+          "title": "Title",
+          "description": "ShortDescriptionStr"
+        },
+        "url_template": "https://epyz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/{id}"
+      },
+      "detail_request": {
+        "method": "GET",
+        "url": "https://epyz.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "expand": "all",
+          "onlyData": "true",
+          "finder": "ById;Id={id},siteNumber=CX_1"
+        },
+        "description": "$.items[0].ExternalDescriptionStr"
+      }
+    },
+    {
+      "id": "trinity",
+      "search_request": {
+        "method": "POST",
+        "url": "https://trinityhealth.wd1.myworkdayjobs.com/wday/cxs/trinityhealth/Jobs/jobs",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": {
+          "appliedFacets": {
+            "locations": [
+              "d63ff16cdc991084d917399241c899b8",
+              "874879a9720101560351d6bb891d95db",
+              "3f960ab533860138cda594a86a2d4def",
+              "977cb149aba71009df846397d7100000",
+              "eab6e44e367a10b24e5ba267d6783ff9",
+              "eab6e44e367a10b24e5ba7c506134035",
+              "d63ff16cdc991084d593d9a1f2248838",
+              "5a4e1d3727db01e64ca690a9d71e3ee9",
+              "eab6e44e367a10b24e5ba82bcafa403a",
+              "d63ff16cdc991084d5949919c9088aa2",
+              "5a4e1d3727db019136f736a9d71ef8e8",
+              "5a4e1d3727db017edc2a3da9d71efde8",
+              "5a4e1d3727db012c8feb42a9d71e02e9",
+              "5a4e1d3727db0176764f53a9d71e0ce9",
+              "5a4e1d3727db0137488c59a9d71e11e9",
+              "57b1c3572306016a2b249a1edd0ebd17",
+              "1e299d07a1fa100101bda2d09f300000",
+              "5a4e1d3727db0190131f85a9d71e34e9",
+              "5a4e1d3727db01b757a865a9d71e1be9",
+              "d63ff16cdc991084d5949af5ca918ab1",
+              "5a4e1d3727db0110be2871a9d71e25e9",
+              "5a4e1d3727db0196c29076a9d71e2ae9",
+              "f48c2ca074590100274807e937647e8f",
+              "091aa71483101034c847f0256c3b8196",
+              "d63ff16cdc991084d5947cb9a11d89ee"
+            ]
+          },
+          "limit": 20,
+          "offset": 0,
+          "searchText": "Python"
+        }
+      },
+      "items": {
+        "kind": "json",
+        "list": "$.jobPostings",
+        "fields": {
+          "id": "bulletFields[0]",
+          "title": "title",
+          "externalPath": "externalPath"
+        },
+        "url_template": "https://trinityhealth.wd1.myworkdayjobs.com/en-US/Jobs{externalPath}"
+      },
+      "detail_request": {
+        "method": "GET",
+        "url": "https://trinityhealth.wd1.myworkdayjobs.com/wday/cxs/trinityhealth/Jobs{externalPath}",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "description": "$.jobPostingInfo.jobDescription"
+      }
+    },
+    {
+      "id": "udel",
+      "search_request": {
+        "method": "GET",
+        "url": "https://careers.udel.edu/cw/en-us/jobs.json",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "items": {
+        "kind": "json",
+        "list": "$[?(@.Id)]",
+        "fields": {
+          "id": "Id",
+          "title": "Title",
+          "description": "Overview",
+          "location": "Locations"
+        },
+        "keep_if": {
+          "fields": ["title", "description"],
+          "contains_any": ["python"]
+        },
+        "url_template": "https://careers.udel.edu/cw/en-us/job/{id}"
+      }
     }
   ]
 }

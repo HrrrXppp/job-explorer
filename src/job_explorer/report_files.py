@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from job_explorer.models import PreviousState
-from job_explorer.state import decode_state, merge_previous_states
+from job_explorer.state import decode_state, empty_state, merge_previous_states
 
 logger = logging.getLogger(__name__)
 
@@ -56,16 +56,31 @@ def list_state_jsons(directory: Path) -> list[Path]:
     return files
 
 
+def _read_state(path: Path) -> PreviousState:
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        logger.warning("ignoring unreadable job-explorer state %s: %s", path, exc)
+        return empty_state()
+    return decode_state(text)
+
+
 def load_previous_state(directory: Path, limit: int = PREVIOUS_JSON_LIMIT) -> PreviousState:
-    states = []
-    for path in list_state_jsons(directory)[:limit]:
-        try:
-            text = path.read_text(encoding="utf-8")
-        except OSError as exc:
-            logger.warning("ignoring unreadable job-explorer state %s: %s", path, exc)
-            continue
-        states.append(decode_state(text))
-    return merge_previous_states(states)
+    """Newest `limit` files supply fingerprints and cached scores.
+
+    Every JSON file in the folder contributes position ids, so a job seen
+    outside that window stays previous instead of becoming new again.
+    """
+    paths = list_state_jsons(directory)
+    merged = merge_previous_states([_read_state(path) for path in paths[:limit]])
+    if len(paths) <= limit:
+        return merged
+    position_ids = set(merged.position_ids)
+    for path in paths[limit:]:
+        position_ids.update(_read_state(path).position_ids)
+    if position_ids == merged.position_ids:
+        return merged
+    return merged.model_copy(update={"position_ids": position_ids})
 
 
 def write_report(

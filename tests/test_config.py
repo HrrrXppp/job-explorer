@@ -189,6 +189,14 @@ def test_operator_config_limits_remote_search_to_united_states() -> None:
     assert "e30192a1b9ad01f018f447afb61fec4c" in by_id["gm_remote"].search_request.body["appliedFacets"]["locations"]
     assert "ford" not in by_id
     assert "gm" not in by_id
+    assert by_id["seatgeek"].search_request.url == (
+        "https://boards-api.greenhouse.io/v1/boards/seatgeek/jobs"
+    )
+    assert by_id["seatgeek"].search_request.query["content"] == "true"
+    assert isinstance(by_id["seatgeek"].items.keep_if, list)
+    assert "python" in by_id["seatgeek"].items.keep_if[0].contains_any
+    assert "New York" in by_id["seatgeek"].items.keep_if[1].contains_any
+    assert "Remote - United States" in by_id["seatgeek"].items.keep_if[1].contains_any
     assert by_id["city_national"].search_request.url == "https://careers.cnb.com/api/jobs"
     assert by_id["city_national"].search_request.query["keywords"] == "Python"
     assert by_id["city_national"].items.url_template == "https://careers.cnb.com/jobs/{id}"
@@ -221,5 +229,55 @@ def test_operator_config_limits_remote_search_to_united_states() -> None:
     )
     assert "Delaware" in by_id["delaware_joblink"].items.keep_if[1].contains_any
     assert "delaware_joblink_remote" not in by_id
+    assert by_id["geico"].search_request.body["searchText"] == "Python"
+    geico_locations = by_id["geico"].search_request.body["appliedFacets"]["locations"]
+    assert "7f9f219be127016c572d5b0ff30161d7" in geico_locations
+    assert "17ab53e0641d01d2ab3c8bfb1e01228a" in geico_locations
+    assert "ead034f9a0d9015a172b9ce6f2018b66" not in geico_locations
+    assert by_id["geico_remote"].search_request.body["appliedFacets"]["remoteType"] == [
+        "cd9ffbaee24b1001e8b91494f59f0001"
+    ]
+    assert "Remote (United States)" in by_id["geico_remote"].items.keep_if.contains_any
+    assert by_id["nike"].search_request.url == "https://careers.nike.com/jobs"
+    assert by_id["nike"].search_request.query["keyword"] == "python"
+    assert by_id["nike"].search_request.query["location_name"] == "Philadelphia, PA, USA"
+    assert by_id["nike"].search_request.query["location_type"] == "2"
+    assert by_id["nike"].search_request.query["radius"] == "25"
+    assert by_id["nike"].items.list == "li.results-list__item"
+    assert by_id["nike"].items.fields["id"] == "span.reference"
+    assert by_id["nike"].items.url_template is None
+    assert by_id["nike"].detail_request is not None
+    assert by_id["nike"].detail_request.request.url == "{url}"
+    assert by_id["nike"].detail_request.description == 'script[type="application/ld+json"]'
+    assert "Philadelphia" in by_id["nike"].items.keep_if.contains_any
     assert "caterpillar" not in by_id
     assert "caterpillar_remote" not in by_id
+    assert by_id["venerable"].search_request.url == (
+        "https://venerable.wd5.myworkdayjobs.com/wday/cxs/venerable/venerablecareers/jobs"
+    )
+    assert by_id["venerable"].search_request.body["searchText"] == "Python"
+    venerable_locations = by_id["venerable"].search_request.body["appliedFacets"]["locations"]
+    assert "9cb140f93e9d01c5fec3623d7dc15143" in venerable_locations
+    assert "9cb140f93e9d01ad96b2c23c7dc1de42" not in venerable_locations
+    assert by_id["christianacare"].search_request.body["searchText"] == "Python"
+    christiana_locations = by_id["christianacare"].search_request.body["appliedFacets"]["locations"]
+    assert "59665de1300b011e53a377ccba3c9107" in christiana_locations
+    assert "59665de1300b015ee7ee8accba3ca007" in christiana_locations
+    assert "d98478bd3705100154afead9fa300000" not in christiana_locations
+    assert by_id["christianacare_remote"].search_request.body["appliedFacets"]["remoteType"] == [
+        "d6572aae80a01000b4a82f0090770001"
+    ]
+    assert by_id["christianacare_remote"].items.keep_if is None
+    assert "latitude=39.7876" in by_id["nemours"].search_request.query["finder"]
+    assert "radius=50" in by_id["nemours"].search_request.query["finder"]
+    assert "keyword=Python" in by_id["nemours"].search_request.query["finder"]
+    assert "CX_1" in by_id["nemours"].detail_request.request.query["finder"]
+    trinity_locations = by_id["trinity"].search_request.body["appliedFacets"]["locations"]
+    assert "d63ff16cdc991084d917399241c899b8" in trinity_locations
+    assert "d63ff16cdc991084d5947cb9a11d89ee" in trinity_locations
+    assert "d63ff16cdc991084d59480e487a88a07" not in trinity_locations
+    assert by_id["udel"].search_request.url == "https://careers.udel.edu/cw/en-us/jobs.json"
+    assert by_id["udel"].items.list == "$[?(@.Id)]"
+    assert by_id["udel"].items.url_template == "https://careers.udel.edu/cw/en-us/job/{id}"
+    assert "python" in by_id["udel"].items.keep_if.contains_any
+    assert by_id["udel"].detail_request is None
