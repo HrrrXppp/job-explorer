@@ -169,6 +169,7 @@ class AppConfig(FrozenModel):
     email: EmailSpec = Field(default_factory=EmailSpec)
     reports_dir: str = "reports"
     user_agent: str = DEFAULT_USER_AGENT
+    request_delay_seconds: float = Field(default=2.0, ge=0)
     title_contains_any: list[str] = Field(default_factory=list)
     config_dir: str = "."
 

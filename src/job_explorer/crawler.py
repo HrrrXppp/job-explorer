@@ -31,13 +31,30 @@ class RetryableError(Exception):
     """Raised by the request function when the decorator should try again."""
 
 
+class RequestDelay:
+    """Pause between HTTP calls. The first call of a run is not delayed."""
+
+    def __init__(self, seconds: float, sleep: SleepFn) -> None:
+        self.seconds = seconds
+        self.sleep = sleep
+        self._after_first = False
+
+    async def wait(self) -> None:
+        if self._after_first and self.seconds > 0:
+            await self.sleep(self.seconds)
+        self._after_first = True
+
+
 def retry_http(*, attempts: int = 3) -> Callable:
     def decorate(func: Callable[..., Awaitable[Any]]) -> Callable[..., Awaitable[Any]]:
         @functools.wraps(func)
         async def wrapper(*args: Any, **kwargs: Any) -> Any:
             sleep: SleepFn = kwargs.pop("sleep", None) or asyncio.sleep
+            request_delay: RequestDelay | None = kwargs.pop("request_delay", None)
             delay = 0.5
             for attempt in range(attempts):
+                if request_delay is not None:
+                    await request_delay.wait()
                 try:
                     return await func(*args, **kwargs)
                 except RetryableError as exc:
@@ -124,11 +141,14 @@ async def crawl_source(
     skip_detail_ids: set[str] | None = None,
     title_contains_any: list[str] | None = None,
     sleep: SleepFn = asyncio.sleep,
+    request_delay: RequestDelay | None = None,
 ) -> list[CrawledItem]:
     skip = skip_detail_ids or set()
     needles = title_contains_any or []
     try:
-        found_items = await _found_items(client, source, sleep=sleep)
+        found_items = await _found_items(
+            client, source, sleep=sleep, request_delay=request_delay
+        )
     except RequestFailed as exc:
         logger.error("%s", exc)
         return []
@@ -191,7 +211,9 @@ async def crawl_source(
     if pending:
         for index, item in pending:
             try:
-                description = await _fetch_description(client, source, item, sleep=sleep)
+                description = await _fetch_description(
+                    client, source, item, sleep=sleep, request_delay=request_delay
+                )
             except RequestFailed as exc:
                 logger.error("%s", exc)
                 description = ""
@@ -220,7 +242,9 @@ async def crawl_all(
     skip_detail_ids: set[str] | None = None,
     title_contains_any: list[str] | None = None,
     sleep: SleepFn = asyncio.sleep,
+    request_delay_seconds: float = 0,
 ) -> list[CrawledItem]:
+    request_delay = RequestDelay(request_delay_seconds, sleep)
     items: list[CrawledItem] = []
     seen: set[str] = set()
     for source in sources:
@@ -230,6 +254,7 @@ async def crawl_all(
             skip_detail_ids=skip_detail_ids,
             title_contains_any=title_contains_any,
             sleep=sleep,
+            request_delay=request_delay,
         )
         for item in batch:
             if item.id in seen:
@@ -245,8 +270,11 @@ async def _found_items(
     source: Source,
     *,
     sleep: SleepFn,
+    request_delay: RequestDelay | None,
 ) -> list[dict[str, str]]:
-    response = await send_request(client, source.search_request, sleep=sleep)
+    response = await send_request(
+        client, source.search_request, sleep=sleep, request_delay=request_delay
+    )
     return extract_items(
         response.text,
         source.items,
@@ -262,6 +290,7 @@ async def _fetch_description(
     item: dict[str, str],
     *,
     sleep: SleepFn,
+    request_delay: RequestDelay | None,
 ) -> str:
     assert source.detail_request is not None
     templated = apply_templates(
@@ -283,7 +312,9 @@ async def _fetch_description(
         body=templated["body"],
         follow_redirects=bool(templated["follow_redirects"]),
     )
-    response = await send_request(client, request, sleep=sleep)
+    response = await send_request(
+        client, request, sleep=sleep, request_delay=request_delay
+    )
     return extract_description(
         response.text,
         source.detail_request.description,

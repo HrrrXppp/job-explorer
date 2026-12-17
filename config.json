@@ -1,5 +1,6 @@
 {
   "user_agent": "It's Evgenii Khrunov. I'm opened for new position. You can email me hrrrxppp@gmail.com. My Linkedin account is www.linkedin.com/in/evgeniy-khrunov",
+  "request_delay_seconds": 2,
   "title_contains_any": ["Engineer", "Developer"],
   "resumes": [
     {

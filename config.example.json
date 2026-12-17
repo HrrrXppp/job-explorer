@@ -1,5 +1,6 @@
 {
   "user_agent": "Your Name (you@example.com; https://github.com/you) — open to backend roles",
+  "request_delay_seconds": 2,
   "resumes": [
     { "id": "primary", "path": "resumes/primary.docx" }
   ],
