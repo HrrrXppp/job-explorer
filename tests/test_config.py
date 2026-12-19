@@ -23,6 +23,7 @@ def test_example_config_loads_with_env() -> None:
     assert config.matching.model == raw["matching"]["model"]
     assert config.email.to == raw["email"]["to"]
     assert config.reports_dir == raw.get("reports_dir", "reports")
+    assert config.request_delay_seconds == 2
     assert config.title_contains_any == ["Engineer", "Developer"]
     assert source.id == raw["sources"][0]["id"]
     assert source.search_request.method == search["method"]
@@ -64,6 +65,20 @@ def test_default_user_agent_when_omitted() -> None:
     assert config.user_agent == "job-explorer/0.1"
 
 
+def test_request_delay_defaults_to_two_seconds() -> None:
+    raw = json.loads(EXAMPLE.read_text())
+    del raw["request_delay_seconds"]
+    config = parse_config(raw, config_dir="/tmp")
+    assert config.request_delay_seconds == 2
+
+
+def test_negative_request_delay_fails() -> None:
+    raw = json.loads(EXAMPLE.read_text())
+    raw["request_delay_seconds"] = -1
+    with pytest.raises(ConfigError, match="request_delay_seconds"):
+        parse_config(raw, config_dir=".")
+
+
 OPERATOR = Path(__file__).resolve().parents[1] / "config.json"
 
 
@@ -72,6 +87,7 @@ def test_operator_config_limits_remote_search_to_united_states() -> None:
     config = parse_config(raw, config_dir=".")
     by_id = {source.id: source for source in config.sources}
     assert config.reports_dir == "reports"
+    assert config.request_delay_seconds == 2
     assert config.title_contains_any == ["Engineer", "Developer"]
     assert "worldwide" not in by_id["himalayas"].search_request.query
     assert by_id["himalayas"].search_request.query["country"] == "US"

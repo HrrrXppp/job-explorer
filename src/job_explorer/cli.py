@@ -74,6 +74,7 @@ async def run_explorer(
             skip_detail_ids=skip_ids,
             title_contains_any=config.title_contains_any,
             sleep=sleep or asyncio.sleep,
+            request_delay_seconds=config.request_delay_seconds,
         )
     finally:
         if owns_client:

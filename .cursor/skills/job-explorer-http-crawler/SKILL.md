@@ -131,9 +131,13 @@ request itself if the source API supports it.
   URL when overlapping searches (for example local and remote) return the same
   posting. A blank URL is not merged. The kept row is the higher match, and if
   any copy was seen before, that previous id is kept so it stays in Previous.
+- Pause `request_delay_seconds` (default 2) before every search and detail
+  request after the first, for every source, including each retry attempt.
+  The first request of a run is not delayed.
 - Retries: `@retry_http` only retries; `send_request` raises on 429/5xx so the
-  decorator can back off (3 attempts, exponential). Disconnects and other
-  transport errors are not retried.
+  decorator can back off (3 attempts, exponential) in addition to
+  `request_delay_seconds`. Disconnects and other transport errors are not
+  retried.
 - One failed search or detail request (`RequestFailed`) is logged and skipped.
   Remaining sources and detail fetches still run. A failed search yields no
   items for that source; a failed detail keeps the search hit with an empty
@@ -145,7 +149,8 @@ request itself if the source API supports it.
   description text. Assert no detail call when id is in `skip_detail_ids`.
   No live fetches. Assert a failed search skips that source and still crawls
   later sources; a failed detail skips that description and still fetches later
-  details.
+  details. Assert `request_delay_seconds` is applied before each request after
+  the first, including a retry, and is shared across sources.
 
 ## Config interpolation
 

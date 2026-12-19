@@ -117,6 +117,58 @@ async def test_retry_on_5xx() -> None:
 
 
 @respx.mock
+async def test_request_delay_paces_every_source_including_retries() -> None:
+    sleeps: list[float] = []
+
+    async def record(delay: float) -> None:
+        sleeps.append(delay)
+
+    respx.get("https://a.example/search").mock(
+        side_effect=[
+            httpx.Response(429, text="slow"),
+            httpx.Response(
+                200,
+                json={"results": [{"id": "1", "title": "Backend", "html_url": "/jobs/1"}]},
+            ),
+        ]
+    )
+    respx.get("https://a.example/jobs/1").mock(
+        return_value=httpx.Response(200, json={"description": "Need Python"})
+    )
+    respx.get("https://b.example/search").mock(
+        return_value=httpx.Response(
+            200,
+            json={"results": [{"id": "2", "title": "Backend", "html_url": "/jobs/2"}]},
+        )
+    )
+    respx.get("https://b.example/jobs/2").mock(
+        return_value=httpx.Response(200, json={"description": "Need Python"})
+    )
+    sources = [
+        _source(
+            id="a",
+            search_request=HttpRequest(method="GET", url="https://a.example/search"),
+            detail_request=DetailSpec(
+                request=HttpRequest(method="GET", url="https://a.example/jobs/{id}"),
+                description="$.description",
+            ),
+        ),
+        _source(
+            id="b",
+            search_request=HttpRequest(method="GET", url="https://b.example/search"),
+            detail_request=DetailSpec(
+                request=HttpRequest(method="GET", url="https://b.example/jobs/{id}"),
+                description="$.description",
+            ),
+        ),
+    ]
+    async with httpx.AsyncClient() as client:
+        items = await crawl_all(client, sources, sleep=record, request_delay_seconds=2)
+    assert [item.id for item in items] == ["a:1", "b:2"]
+    assert sleeps == [0.5, 2.0, 2.0, 2.0, 2.0]
+
+
+@respx.mock
 async def test_retry_gives_up_with_http_error() -> None:
     respx.get("https://example.com/search").mock(return_value=httpx.Response(503, text="down"))
     request = HttpRequest(method="GET", url="https://example.com/search")
