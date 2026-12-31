@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import warnings
 
 import httpx
@@ -165,7 +166,7 @@ async def test_request_delay_paces_every_source_including_retries() -> None:
     async with httpx.AsyncClient() as client:
         items = await crawl_all(client, sources, sleep=record, request_delay_seconds=2)
     assert [item.id for item in items] == ["a:1", "b:2"]
-    assert sleeps == [0.5, 2.0, 2.0, 2.0, 2.0]
+    assert sleeps == [8.0, 2.0, 2.0, 2.0, 2.0]
 
 
 @respx.mock
@@ -298,7 +299,9 @@ def test_title_matches_any_is_case_insensitive() -> None:
 
 
 @respx.mock
-async def test_title_contains_any_skips_other_titles_and_their_details() -> None:
+async def test_title_contains_any_skips_other_titles_and_their_details(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     respx.get("https://example.com/search").mock(
         return_value=httpx.Response(
             200,
@@ -321,16 +324,19 @@ async def test_title_contains_any_skips_other_titles_and_their_details() -> None
         return_value=httpx.Response(200, json=DETAIL_JSON)
     )
     async with httpx.AsyncClient() as client:
-        items = await crawl_source(
-            client,
-            _source(),
-            sleep=nosleep,
-            title_contains_any=["Engineer", "Developer"],
-        )
+        with caplog.at_level(logging.INFO, logger="job_explorer.crawler"):
+            items = await crawl_source(
+                client,
+                _source(),
+                sleep=nosleep,
+                title_contains_any=["Engineer", "Developer"],
+            )
     assert [item.title for item in items] == ["Senior Software ENGINEER", "backend developer"]
     assert engineer.called
     assert developer.called
     assert not manager.called
+    assert "source example: skipped 1 positions; title did not contain any of ['Engineer', 'Developer']" in caplog.text
+    assert "source example: skipped title: Product Manager" in caplog.text
 
 
 def test_json_items_and_relative_urls() -> None:

@@ -56,6 +56,7 @@ Optional top-level `title_contains_any` is a list of substrings. After extract,
 a position is processed only when its `title` contains any list entry,
 compared case-insensitively (`Engineer` matches `ENGINEER` and `engineer`).
 Titles that miss every entry are dropped before detail HTTP and matching.
+The crawl logs the skip count, then one line per skipped title.
 Omit the key, or use `[]`, to keep every title. Example:
 
 ```json
@@ -68,8 +69,12 @@ Omit the key, or use `[]`, to keep every title. Example:
 - `url`, optional `headers`, `query`, `body` (object → JSON, string → raw).
 - Interpolate `{field}` only on **detail** requests (from the item). Search
   requests interpolate `${ENV}` only.
-- Execute with `httpx.AsyncClient` (timeout, follow redirects off unless
-  `follow_redirects: true`). Search sources and detail requests run concurrently.
+- The CLI sends requests with `curl` through `httpx` (`build_http_client`).
+  Workday’s Cloudflare front answers Python’s own HTTP client with a challenge
+  page and status 429; curl with the same URL and `user_agent` receives the
+  job JSON. Tests still pass an `httpx.AsyncClient` and mock it with respx.
+  Timeout is 30 seconds. Follow redirects off unless `follow_redirects: true`.
+  Search sources and detail requests run one after another.
 - Default `User-Agent` comes from top-level `config.json` `"user_agent"`
   (one value for every request). Per-request `headers["User-Agent"]` overrides
   that default for that request only.
@@ -135,9 +140,11 @@ request itself if the source API supports it.
   request after the first, for every source, including each retry attempt.
   The first request of a run is not delayed.
 - Retries: `@retry_http` only retries; `send_request` raises on 429/5xx so the
-  decorator can back off (3 attempts, exponential) in addition to
-  `request_delay_seconds`. Disconnects and other transport errors are not
-  retried.
+  decorator can back off (3 attempts) in addition to `request_delay_seconds`.
+  A 5xx waits 0.5s, then 1s. A 429 waits 8s, then 16s, or the `Retry-After`
+  value when that is longer, capped at 60s. Workday Cloudflare challenges have
+  lasted longer than the old 0.5s retry. Disconnects and other transport errors
+  are not retried.
 - One failed search or detail request (`RequestFailed`) is logged and skipped.
   Remaining sources and detail fetches still run. A failed search yields no
   items for that source; a failed detail keeps the search hit with an empty
