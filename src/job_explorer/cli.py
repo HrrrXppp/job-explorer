@@ -12,6 +12,7 @@ import httpx
 
 from job_explorer.config import ConfigError, load_config
 from job_explorer.crawler import SleepFn, crawl_all
+from job_explorer.http_client import build_http_client
 from job_explorer.matching import Encoder, build_encoder, load_resume_text, resume_fingerprints, score_descriptions
 from job_explorer.models import AppConfig, CachedPosition, CrawledItem, ScoredPosition
 from job_explorer.report import render_html, snippet
@@ -62,11 +63,7 @@ async def run_explorer(
     fingerprints = resume_fingerprints(config.resumes)
     skip_ids = skip_detail_ids(previous, fingerprints)
     owns_client = client is None
-    http_client = client or httpx.AsyncClient(
-        headers={"User-Agent": config.user_agent},
-        timeout=30.0,
-        follow_redirects=False,
-    )
+    http_client = client or build_http_client(config.user_agent)
     try:
         crawled = await crawl_all(
             http_client,
