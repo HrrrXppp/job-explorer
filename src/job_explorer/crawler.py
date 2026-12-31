@@ -200,7 +200,7 @@ async def crawl_source(
     crawled: list[CrawledItem | None] = []
     pending: list[tuple[int, dict[str, str]]] = []
     detail_count = 0
-    dropped_titles = 0
+    skipped_titles: list[str] = []
     for item in found_items:
         position_id = f"{source.id}:{item['id']}"
         if position_id in seen:
@@ -209,7 +209,7 @@ async def crawl_source(
         seen.add(position_id)
         title = item.get("title") or ""
         if not title_matches_any(title, needles):
-            dropped_titles += 1
+            skipped_titles.append(title)
             continue
         url = item.get("url") or ""
         if source.detail_request is None:
@@ -269,13 +269,15 @@ async def crawl_source(
                 description=description,
                 skipped_detail=False,
             )
-    if dropped_titles:
+    if skipped_titles:
         logger.info(
             "source %s: skipped %s positions; title did not contain any of %s",
             source.id,
-            dropped_titles,
+            len(skipped_titles),
             needles,
         )
+        for title in skipped_titles:
+            logger.info("source %s: skipped title: %s", source.id, title or "(no title)")
     return [row for row in crawled if row is not None]
 
 
