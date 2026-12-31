@@ -6,6 +6,8 @@ import json
 import logging
 import re
 from collections.abc import Awaitable, Callable
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from typing import Any, Union
 from urllib.parse import urljoin
 
@@ -30,6 +32,17 @@ class RequestFailed(RuntimeError):
 class RetryableError(Exception):
     """Raised by the request function when the decorator should try again."""
 
+    def __init__(
+        self,
+        message: str,
+        *,
+        status_code: int,
+        retry_after: float | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+        self.retry_after = retry_after
+
 
 class RequestDelay:
     """Pause between HTTP calls. The first call of a run is not delayed."""
@@ -52,6 +65,7 @@ def retry_http(*, attempts: int = 3) -> Callable:
             sleep: SleepFn = kwargs.pop("sleep", None) or asyncio.sleep
             request_delay: RequestDelay | None = kwargs.pop("request_delay", None)
             delay = 0.5
+            rate_delay = 8.0
             for attempt in range(attempts):
                 if request_delay is not None:
                     await request_delay.wait()
@@ -60,9 +74,17 @@ def retry_http(*, attempts: int = 3) -> Callable:
                 except RetryableError as exc:
                     if attempt == attempts - 1:
                         raise RequestFailed(str(exc)) from exc
-                    logger.warning("retrying after %s", exc)
-                    await sleep(delay)
-                    delay *= 2
+                    if exc.status_code == 429:
+                        wait = rate_delay
+                        if exc.retry_after is not None:
+                            wait = max(wait, exc.retry_after)
+                        wait = min(wait, 60.0)
+                        rate_delay *= 2
+                    else:
+                        wait = delay
+                        delay *= 2
+                    logger.warning("retrying after %s; waiting %.1fs", exc, wait)
+                    await sleep(wait)
             raise AssertionError("retry loop exited without result")
 
         return wrapper
@@ -97,7 +119,9 @@ async def send_request(client: httpx.AsyncClient, request: HttpRequest) -> httpx
             response.raise_for_status()
         except httpx.HTTPStatusError as exc:
             raise RetryableError(
-                f"{request.method} {request.url} failed: HTTP {response.status_code}"
+                f"{request.method} {request.url} failed: HTTP {response.status_code}",
+                status_code=response.status_code,
+                retry_after=_retry_after_seconds(response),
             ) from exc
     try:
         response.raise_for_status()
@@ -106,6 +130,26 @@ async def send_request(client: httpx.AsyncClient, request: HttpRequest) -> httpx
             f"{request.method} {request.url} failed: HTTP {response.status_code}"
         ) from exc
     return response
+
+
+def _retry_after_seconds(response: httpx.Response) -> float | None:
+    raw = response.headers.get("retry-after")
+    if raw is None:
+        return None
+    text = raw.strip()
+    if not text:
+        return None
+    try:
+        return max(0.0, float(text))
+    except ValueError:
+        pass
+    try:
+        when = parsedate_to_datetime(text)
+    except (TypeError, ValueError, IndexError):
+        return None
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    return max(0.0, (when - datetime.now(timezone.utc)).total_seconds())
 
 
 def _httpx_kwargs(request: HttpRequest) -> dict[str, Any]:

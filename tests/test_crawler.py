@@ -165,7 +165,7 @@ async def test_request_delay_paces_every_source_including_retries() -> None:
     async with httpx.AsyncClient() as client:
         items = await crawl_all(client, sources, sleep=record, request_delay_seconds=2)
     assert [item.id for item in items] == ["a:1", "b:2"]
-    assert sleeps == [0.5, 2.0, 2.0, 2.0, 2.0]
+    assert sleeps == [8.0, 2.0, 2.0, 2.0, 2.0]
 
 
 @respx.mock
