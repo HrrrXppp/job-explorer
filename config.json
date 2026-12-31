@@ -1,7 +1,7 @@
 {
   "user_agent": "It's Evgenii Khrunov. I'm opened for new position. You can email me hrrrxppp@gmail.com. My Linkedin account is www.linkedin.com/in/evgeniy-khrunov",
   "request_delay_seconds": 2,
-  "title_contains_any": ["Engineer", "Developer"],
+  "title_contains_any": ["Engineer", "Developer", "Architect"],
   "resumes": [
     {
       "id": "primary",
@@ -12,7 +12,6 @@
     "model": "sentence-transformers/all-MiniLM-L6-v2"
   },
   "reports_dir": "reports",
-  "title_contains_any": ["Engineer", "Developer"],
   "email": {
     "to": [
       "hrrrxppp@gmail.com"

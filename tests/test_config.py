@@ -88,7 +88,7 @@ def test_operator_config_limits_remote_search_to_united_states() -> None:
     by_id = {source.id: source for source in config.sources}
     assert config.reports_dir == "reports"
     assert config.request_delay_seconds == 2
-    assert config.title_contains_any == ["Engineer", "Developer"]
+    assert config.title_contains_any == ["Engineer", "Developer", "Architect"]
     assert "worldwide" not in by_id["himalayas"].search_request.query
     assert by_id["himalayas"].search_request.query["country"] == "US"
     assert by_id["jobicy"].search_request.query["geo"] == "usa"
