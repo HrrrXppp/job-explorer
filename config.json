@@ -3503,6 +3503,40 @@
         },
         "url_template": "https://careers.udel.edu/cw/en-us/job/{id}"
       }
+    },
+    {
+      "id": "deloitte",
+      "search_request": {
+        "method": "GET",
+        "url": "https://apply.deloitte.com/en_US/careers/SearchJobs/",
+        "headers": {
+          "Accept": "text/html"
+        },
+        "query": {
+          "keyword": "Python",
+          "3_150_3": "2807",
+          "jobRecordsPerPage": "10"
+        }
+      },
+      "items": {
+        "kind": "html",
+        "list": "article.article--result",
+        "fields": {
+          "id": "h3.article__header__text__title a.link@href",
+          "title": "h3.article__header__text__title a.link",
+          "url": "h3.article__header__text__title a.link@href",
+          "location": "div.article__header__text__subtitle"
+        }
+      },
+      "detail_request": {
+        "method": "GET",
+        "url": "{url}",
+        "headers": {
+          "Accept": "text/html"
+        },
+        "description": "article.article--details .article__view__item.no-label .field-value"
+      },
+      "max_detail_requests": 10
     }
   ]
 }

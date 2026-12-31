@@ -297,3 +297,12 @@ def test_operator_config_limits_remote_search_to_united_states() -> None:
     assert by_id["udel"].items.url_template == "https://careers.udel.edu/cw/en-us/job/{id}"
     assert "python" in by_id["udel"].items.keep_if.contains_any
     assert by_id["udel"].detail_request is None
+    assert by_id["deloitte"].search_request.url == (
+        "https://apply.deloitte.com/en_US/careers/SearchJobs/"
+    )
+    assert by_id["deloitte"].search_request.query["keyword"] == "Python"
+    assert by_id["deloitte"].search_request.query["3_150_3"] == "2807"
+    assert by_id["deloitte"].items.list == "article.article--result"
+    assert by_id["deloitte"].detail_request is not None
+    assert by_id["deloitte"].detail_request.request.url == "{url}"
+    assert "deloitte_remote" not in by_id
